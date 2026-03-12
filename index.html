@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>JOGO Revenue Projection</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background:#c4122f;
+}
+
+.header{
+    text-align:center;
+    color:white;
+    padding:20px 10px 10px 10px; /* reduced bottom space */
+}
+.container{
+    max-width:1100px;
+    margin:10px auto 30px auto; /* reduced top margin */
+    display:flex;
+    gap:25px;
+    padding:15px;
+}
+@media(max-width:1024px){
+    .container{flex-direction:column;}
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:16px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    flex:1;
+}
+
+.indication-container{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:15px;
+    margin-top:15px;
+}
+
+.indication{
+    padding:18px 12px;
+    background:#f1f1f1;
+    border:none;
+    border-radius:12px;
+    font-weight:600;
+    cursor:pointer;
+    text-align:center;
+    font-size:14px;
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 0 #d0d0d0;
+}
+
+/* Active (selected) */
+.indication.active{
+    background:#c4122f;
+    color:white;
+    box-shadow: 0 4px 0 #8e0d21;
+}
+
+/* Press Effect */
+.indication:active{
+    transform: translateY(4px);
+    box-shadow: 0 0 0 #d0d0d0;
+}
+
+.indication.active{
+    background:#c4122f;
+    color:white;
+}
+
+.indication:hover{
+    transform:scale(1.05);
+}
+
+label{
+    display:block;
+    margin-top:18px;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-top:6px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    font-size:15px;
+}
+
+.fixed-field{
+    background:#f3f3f3;
+    padding:12px;
+    margin-top:6px;
+    border-radius:8px;
+    font-weight:bold;
+}
+
+.result-box{
+    text-align:center;
+    padding:20px;
+}
+
+.result-value{
+    font-size:38px;
+    font-weight:bold;
+    color:#c4122f;
+    margin:15px 0;
+}
+
+.button-row{
+    margin-top:10px;
+}
+
+button{
+    padding:14px;
+    width:100%;
+    border:none;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.total-btn{
+    background:black;
+    color:white;
+}
+	
+	.button-row{
+    margin-top:20px;
+    display:flex;
+    gap:15px;
+}
+
+.medium-btn{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+    background:#c4122f;
+    color:white;
+    font-size:14px;
+}
+
+.black-btn{
+    background:black;
+}
+	.header{
+    position:relative;
+    text-align:center;
+    color:white;
+    padding:20px 10px 10px 10px;
+}
+
+.logo{
+    position:absolute;
+    top:15px;
+    right:30px;
+    height:55px;
+}
+
+/* iPad / smaller screen adjustment */
+@media(max-width:768px){
+    .logo{
+        height:38px;
+        right:15px;
+        top:12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+	<div class="header">
+    <h1>ROI Calculator</h1>
+    <img src="logo.png" class="logo" alt="JOGO Logo">
+</div>
+
+<div class="container">
+
+<!-- LEFT PANEL -->
+<div class="card">
+<h2>Select Indication</h2>
+
+<div class="indication-container">
+<div class="indication active" onclick="selectIndication(this)">Migraine</div>
+<div class="indication" onclick="selectIndication(this)">Stroke</div>
+<div class="indication" onclick="selectIndication(this)">Chronic Low Back Pain</div>
+<div class="indication" onclick="selectIndication(this)">Movement Disorders (PD & Tremor)</div>
+<div class="indication" onclick="selectIndication(this)">Urinary Incontinence</div>
+</div>
+
+<label>No. of Patients (Per Month)</label>
+<input type="number" id="patients">
+
+<label>No. of Sessions</label>
+<div class="fixed-field" id="sessions"></div>
+
+<label>Cost per Session (₹)</label>
+<input type="number" id="cost">
+
+<div class="button-row">
+    <button class="medium-btn" onclick="calculate()">Calculate</button>
+    <button class="medium-btn black-btn" onclick="calculateTotal()">Total Revenue</button>
+</div>
+
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="card">
+<h2>Revenue</h2>
+
+<div class="result-box">
+
+
+    Annual Revenue
+<div class="result-value" id="annual">₹ 0</div>
+	Monthly Revenue
+<div class="result-value" id="monthly">₹ 0</div>
+	
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let data = {
+"Migraine": {patients:20, sessions:12, cost:750},
+"Chronic Low Back Pain": {patients:25, sessions:12, cost:500},
+"Movement Disorders (PD & Tremor)": {patients:20, sessions:24, cost:1000},
+"Stroke": {patients:25, sessions:24, cost:1000},
+"Urinary Incontinence": {patients:20, sessions:10, cost:4000}
+};
+
+let selected = "MSK";
+
+function selectIndication(el){
+document.querySelectorAll(".indication").forEach(btn=>btn.classList.remove("active"));
+el.classList.add("active");
+selected = el.innerText;
+
+let d = data[selected];
+
+document.getElementById("patients").value = d.patients;
+document.getElementById("cost").value = d.cost;
+document.getElementById("sessions").innerText = d.sessions;
+
+calculate();
+}
+
+document.getElementById("patients").addEventListener("input", calculate);
+document.getElementById("cost").addEventListener("input", calculate);
+
+function calculate(){
+let patients = Number(document.getElementById("patients").value);
+let cost = Number(document.getElementById("cost").value);
+let sessions = data[selected].sessions;
+
+data[selected].patients = patients;
+data[selected].cost = cost;
+
+let monthly = patients * sessions * cost;
+let annual = monthly * 12;
+
+animateValue("monthly", monthly);
+animateValue("annual", annual);
+}
+
+function calculateTotal(){
+let totalMonthly = 0;
+
+for(let key in data){
+let d = data[key];
+totalMonthly += d.patients * d.sessions * d.cost;
+}
+
+let totalAnnual = totalMonthly * 12;
+
+animateValue("monthly", totalMonthly);
+animateValue("annual", totalAnnual);
+}
+
+function animateValue(id, value){
+let obj = document.getElementById(id);
+let duration = 800;
+let increment = value / (duration/10);
+let current = 0;
+
+let timer = setInterval(function(){
+current += increment;
+if(current >= value){
+current = value;
+clearInterval(timer);
+}
+obj.innerText = "₹ " + Math.floor(current).toLocaleString();
+},10);
+}
+
+// Initial load
+selectIndication(document.querySelector(".indication.active"));
+
+</script>
+
+</body>
+</html>
